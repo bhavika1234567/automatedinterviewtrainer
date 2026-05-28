@@ -1,0 +1,114 @@
+  <!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+body {
+    font-family: Arial;
+    font-size: 18px;
+
+    background-image: url("https://cdn.pixabay.com/photo/2024/03/21/09/21/ai-generated-8647195_1280.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    height: 100vh;
+    margin: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Box */
+.box {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 50px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+
+    min-height: 420px;
+    width: 600px;
+}
+
+/* Title */
+h2 {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+/* Inputs */
+input {
+    margin: 10px;
+    padding: 14px;
+    width: 500px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 18px;
+}
+
+/* Button */
+button {
+    padding: 14px 30px;
+    background: #4facfe;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+button:hover {
+    background: #007bff;
+}
+
+/* Links */
+a {
+    text-decoration: none;
+    color: blue;
+    font-size: 16px;
+}
+
+/* Error box */
+.error-box {
+    margin-top: 15px;
+    padding: 10px;
+    background: #ffe6e6;
+    color: red;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Login</h2>
+
+<form action="/login" method="POST">
+<input type="text" name="username" placeholder="Username" required><br>
+<input type="password" name="password" placeholder="Password" required><br>
+<button type="submit">Login</button>
+</form>
+
+<!-- Error Message -->
+{% if message %}
+<div class="error-box">
+    ❌ {{message}}
+</div>
+{% endif %}
+
+<br>
+
+<p>Don't have an account?</p>
+<a href="/register_page">Register Here</a>
+
+</div>
+
+</body>
+</html>

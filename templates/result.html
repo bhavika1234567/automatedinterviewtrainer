@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Result</h2>
+
+<p>Score: {{result.score}} / {{result.total}}</p>
+
+<canvas id="chart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let score = {{result.score}};
+let total = {{result.total}};
+
+new Chart(document.getElementById("chart"), {
+    type: 'bar',
+    data: {
+        labels: ["Score", "Remaining"],
+        datasets: [{
+            data: [score, total-score]
+        }]
+    }
+});
+</script>
+
+{% for f in result.feedback %}
+<p>{{f}}</p>
+{% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,258 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<title>Interview Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #eef2f3, #ffffff);
+}
+
+/* HEADER */
+.header {
+    background: #1f2d3d;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* MAIN SPLIT */
+.main {
+    display: flex;
+    height: calc(100vh - 80px);
+}
+
+/* LEFT PANEL */
+.left {
+    width: 40%;
+    padding: 20px;
+    background: #f4f7fa;
+    overflow-y: auto;
+}
+
+/* RIGHT PANEL */
+.right {
+    width: 60%;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* CARDS */
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+/* SCORE */
+.score-box {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+}
+
+.score-box div {
+    flex: 1;
+}
+
+.score {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+/* COLORS */
+.improve { color: #2ecc71; }
+.decrease { color: #e74c3c; }
+.same { color: #f39c12; }
+
+/* QUESTIONS */
+.qblock {
+    border-left: 5px solid #3498db;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #f9fbfc;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.qblock:hover {
+    transform: scale(1.01);
+}
+
+/* ANSWER COLORS */
+.correct { color: #2ecc71; font-weight: bold; }
+.partial { color: #f39c12; font-weight: bold; }
+.wrong { color: #e74c3c; font-weight: bold; }
+
+/* BUTTON */
+.btn {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    background: #3498db;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    margin-top: 15px;
+}
+
+.btn:hover {
+    background: #2980b9;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+Interview Dashboard
+</div>
+
+<div class="main">
+
+<!-- LEFT SIDE (GRAPH + SCORE) -->
+<div class="left">
+
+<div class="card score-box">
+
+<div>
+<h4>Previous</h4>
+<p class="score">
+{% if history|length > 1 %}
+{{ history[-2]["score"] }}
+{% else %}
+N/A
+{% endif %}
+</p>
+</div>
+
+<div>
+<h4>Current</h4>
+<p class="score">
+{% if history|length > 0 %}
+{{ history[-1]["score"] }}
+{% else %}
+0
+{% endif %}
+</p>
+</div>
+
+<div>
+<h4>Trend</h4>
+
+{% if trend == "Improved 📈" %}
+<p class="score improve">{{trend}}</p>
+
+{% elif trend == "Decreased 📉" %}
+<p class="score decrease">{{trend}}</p>
+
+{% else %}
+<p class="score same">{{trend}}</p>
+{% endif %}
+
+</div>
+
+</div>
+
+<div class="card">
+<h3>Performance Graph</h3>
+<canvas id="chart"></canvas>
+</div>
+
+<script>
+const scores = {{ scores | tojson | safe }};
+
+if(scores.length > 0){
+    new Chart(document.getElementById("chart"), {
+        type: "line",
+        data: {
+            labels: scores.map((_,i)=>"Interview "+(i+1)),
+            datasets: [{
+                label: "Score Progression",
+                data: scores,
+                tension: 0.4
+            }]
+        }
+    });
+}
+</script>
+
+<div class="card">
+<h3>Analysis</h3>
+
+{% if trend == "Improved 📈" %}
+<p class="improve">Your performance is improving steadily. Keep going!</p>
+
+{% elif trend == "Decreased 📉" %}
+<p class="decrease">Your performance dropped. Focus on weak areas.</p>
+
+{% else %}
+<p class="same">Your performance is stable. Try to improve further.</p>
+{% endif %}
+
+</div>
+
+<a href="/upload_page" class="btn">Take Interview Again</a>
+
+</div>
+
+<!-- RIGHT SIDE (QUESTIONS + ANSWERS) -->
+<div class="right">
+
+<div class="card">
+<h2>Latest Interview Evaluation</h2>
+
+{% if history|length > 0 %}
+{% set last = history[-1] %}
+
+{% for i in range(last["questions"]|length) %}
+
+<div class="qblock">
+
+<p><b>Q{{i+1}}: {{ last["questions"][i] }}</b></p>
+
+<p><b>Your Answer:</b><br>{{ last["answers"][i] }}</p>
+
+{% if last.get("correctness") and last["correctness"]|length > i %}
+
+    {% if last["correctness"][i] == "correct" %}
+        <p class="correct">✔ Good Answer</p>
+
+    {% elif last["correctness"][i] == "partial" %}
+        <p class="partial">⚠ Needs Improvement</p>
+
+    {% else %}
+        <p class="wrong">✖ Weak Answer</p>
+    {% endif %}
+
+{% else %}
+<p style="color:gray;">No evaluation</p>
+{% endif %}
+
+<p><i>{{ last["feedback"][i] }}</i></p>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+<p>No interview data available</p>
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
